@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمرين المفتاح العام والمفتاح الخاص</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Kufi+Arabic:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Keys shown as numbers by default; ciphertext written with letters using the Arabic abjad system (حساب الجُمّل). Layout: one phone-first column that follows the padlock game — 1 Youssef makes keys, 2 Leila locks, 3 Youssef unlocks, 4 the snoop tries to break it */
+  --ink: #0B2A3C;
+  --teal: #0E7C7B;
+  --amber: #F2A541;
+  --mint: #E6F2F1;
+  --paper: #FFFFFF;
+  --muted: #5B6B73;
+  --line: #CFE0E2;
+  --red: #B5452F;
+  --green: #2E7D50;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--mint); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.4; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+.card { background: var(--paper); border-radius: 16px; padding: 18px; display: grid; gap: 14px; box-shadow: 0 2px 10px rgba(11,42,60,.07); }
+.dark { background: var(--ink); color: #fff; }
+.dark .lead, .dark .note { color: #CFE3E2; }
+.stephead { display: flex; align-items: center; gap: 10px; }
+.num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--amber); color: var(--ink); font: 800 1.05rem var(--font-display); display: grid; place-items: center; }
+.who { font-size: .85rem; font-weight: 700; color: var(--teal); background: var(--mint); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.dark .who { background: rgba(255,255,255,.12); color: var(--amber); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair div { background: var(--mint); border-radius: 12px; padding: 10px 12px; }
+.pair b { display: block; color: var(--teal); }
+.fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .85rem; font-weight: 700; color: var(--muted); }
+select, input[type="number"] { font: 700 1.2rem var(--font-body); color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 120px; font-variant-numeric: tabular-nums; }
+textarea { width: 100%; min-height: 64px; resize: vertical; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font: 500 1.3rem var(--font-body); color: var(--ink); background: var(--paper); }
+textarea.nums { direction: ltr; text-align: left; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+textarea:focus, select:focus, input:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.key { border-radius: 14px; padding: 14px; display: grid; gap: 4px; }
+.key.pub { background: #FDF0DC; border: 2px solid var(--amber); }
+.key.priv { background: var(--ink); color: #fff; }
+.key .t { font-weight: 700; }
+.key .v { font: 800 1.6rem var(--font-body); direction: ltr; text-align: center; font-variant-numeric: tabular-nums; }
+.key.priv .v { color: var(--amber); }
+.key .s { font-size: .85rem; }
+.key.pub .s { color: #8A5A0E; }
+.key.priv .s { color: #CFE3E2; }
+.out { background: var(--ink); color: var(--amber); border-radius: 12px; padding: 14px; font: 700 1.5rem var(--font-body); min-height: 64px; word-break: break-word; }
+.out.nums { direction: ltr; text-align: left; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { border: 0; border-radius: 10px; padding: 10px 16px; font: 700 .95rem var(--font-body); cursor: pointer; background: var(--teal); color: #fff; }
+.btn.ghost { background: var(--mint); color: var(--ink); }
+.btn.amber { background: var(--amber); color: var(--ink); }
+.note { font-size: .9rem; color: var(--muted); }
+.warn { font-size: .9rem; color: var(--red); font-weight: 700; }
+.ok { color: var(--green); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: grid; text-align: center; background: var(--mint); border-radius: 10px; padding: 4px 8px; min-width: 46px; font-weight: 700; line-height: 1.3; }
+.chip .a { color: var(--muted); font-size: .7rem; }
+.chip .m { color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.chip .c { color: var(--teal); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+details { background: var(--mint); border-radius: 12px; padding: 10px 14px; }
+details summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+details .math { display: grid; gap: 6px; margin-top: 10px; }
+.math div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+.math code { direction: ltr; font: 700 1rem var(--font-body); font-variant-numeric: tabular-nums; }
+.secret { font: 800 1.6rem var(--font-body); color: var(--amber); text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
+.answer { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; }
+.break { display: grid; gap: 8px; }
+.break div { background: rgba(255,255,255,.08); border-radius: 10px; padding: 8px 12px; }
+.digits { direction: ltr; text-align: left; font-family: "Courier New", monospace; font-size: .72rem; line-height: 1.35; color: #9FB3BD; word-break: break-all; max-height: 7.5em; overflow: hidden; }
+.big { font: 800 1.8rem var(--font-display); color: var(--amber); }
+.scroll { overflow-x: auto; }
+table.ab { border-collapse: collapse; margin-inline: auto; }
+table.ab td { min-width: 30px; height: 30px; text-align: center; border: 1px solid var(--line); font-weight: 700; padding: 0 2px; }
+table.ab tr:first-child td { background: var(--paper); }
+table.ab tr:last-child td { background: var(--mint); color: var(--teal); font-variant-numeric: tabular-nums; font-size: .9rem; }
+@media (max-width: 460px) { .pair, .keys { grid-template-columns: 1fr; } h1 { font-size: 1.4rem; } }
+.lettersv { font: 800 1.7rem var(--font-body); }
+.kv { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kv .lbl { font: 700 .95rem var(--font-body); direction: ltr; }
+.kv .num2 { font-size: .8rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.val { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+input.letters { font: 700 1.3rem var(--font-body); color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 140px; }
+textarea.lt { font-size: 1.4rem; }
+.out.lt { font-size: 1.6rem; letter-spacing: 1px; }
+table.ab td { min-width: 40px; }
+.seg { display: inline-grid; grid-auto-flow: column; background: var(--mint); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { border: 0; border-radius: 8px; padding: 6px 12px; font: 700 .9rem var(--font-body); background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.key .lettersv { direction: ltr; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <header class="card">
+    <h1>تمرين المفتاح العام والمفتاح الخاص</h1>
+    <p class="lead">نسخة مبسّطة من خوارزمية RSA التي تحمي اتصالات الإنترنت. نفس فكرة «لعبة القفل والمفتاح» في الورشة، والرسالة المشفّرة تُكتب بالحروف على طريقة «حساب الجُمّل».</p>
+    <div class="pair">
+      <div><b>المفتاح العام = القفل المفتوح</b>يعطيه يوسف لأي شخص. يُستعمل للإغلاق (التشفير) فقط.</div>
+      <div><b>المفتاح الخاص = المفتاح</b>يبقى مع يوسف وحده. هو وحده يفتح (يفك التشفير).</div>
+    </div>
+    <details>
+      <summary>ما هو «حساب الجُمّل»؟</summary>
+      <p class="note" style="margin-top:8px;">طريقة عربية قديمة تعطي لكل حرف قيمة عددية: أ = 1، ب = 2 … ي = 10، ك = 20 … ق = 100 … غ = 1000. نجمع قيم الحروف لنكتب أي عدد. مثلاً: نه = 50 + 5 = 55. في هذا التمرين، كل حرف من رسالتك يتحوّل إلى قيمته، ثم تُشفَّر القيمة، ثم تُكتب النتيجة بالحروف من جديد. ويمكنك أيضاً عرض المفاتيح بالحروف.</p>
+      <div class="scroll" style="margin-top:10px;"><table class="ab" id="ab"></table></div>
+    </details>
+    <p class="note">العمل ثنائياً: أحدكما «يوسف» (المستلم) والآخر «ليلى» (المرسلة). أو جرّب الأدوار كلها وحدك.</p>
+  </header>
+
+  <!-- STEP 1 -->
+  <section class="card" aria-labelledby="s1">
+    <div class="stephead"><span class="num">1</span><h2 id="s1">يوسف يصنع مفتاحيه</h2><span class="who">يوسف</span></div>
+    <p class="note">اختر عددين أوليين مختلفين (عدد أولي = لا يقبل القسمة إلا على 1 وعلى نفسه). هذان العددان هما سرّ يوسف.</p>
+    <div class="fields">
+      <div class="field"><label for="p">العدد الأول</label><select id="p"></select></div>
+      <div class="field"><label for="q">العدد الثاني</label><select id="q"></select></div>
+      <button class="btn ghost" id="rand" type="button">اختيار عشوائي</button>
+    </div>
+    <p class="warn" id="kerr" hidden></p>
+    <div class="row"><span class="note">عرض المفاتيح:</span>
+      <div class="seg" role="group" aria-label="عرض المفاتيح"><button type="button" id="kd-num" aria-pressed="true">بالأرقام</button><button type="button" id="kd-let" aria-pressed="false">بالحروف</button></div>
+    </div>
+    <div class="keys">
+      <div class="key pub">
+        <span class="t">المفتاح العام</span>
+        <div class="kv"><span class="lettersv" id="pub-e"></span><span class="lbl">e</span></div>
+        <div class="kv"><span class="lettersv" id="pub-n"></span><span class="lbl">n</span></div>
+        <span class="s">شاركه مع ليلى ومع الجميع</span>
+      </div>
+      <div class="key priv">
+        <span class="t">المفتاح الخاص</span>
+        <div class="kv"><span class="lettersv" id="priv-d" style="color:var(--amber)"></span><span class="lbl">d</span></div>
+        <div class="kv"><span class="lettersv" id="priv-n" style="color:var(--amber)"></span><span class="lbl">n</span></div>
+        <span class="s">لا تشاركه مع أحد أبداً</span>
+      </div>
+    </div>
+    <details>
+      <summary>للفضوليين: كيف حُسب المفتاحان؟</summary>
+      <div class="math" id="math"></div>
+    </details>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" aria-labelledby="s2">
+    <div class="stephead"><span class="num">2</span><h2 id="s2">ليلى تشفّر رسالتها بالمفتاح العام</h2><span class="who">ليلى</span></div>
+    <p class="note">ليلى تكتب المفتاح العام الذي أعطاها إياه يوسف، ثم رسالتها. يمكن كتابة المفتاح بالأرقام أو بالحروف.</p>
+    <div class="fields">
+      <div class="field"><label for="ee">e</label><input class="letters" id="ee" spellcheck="false" inputmode="text"><span class="val" id="ee-v"></span></div>
+      <div class="field"><label for="en">n</label><input class="letters" id="en" spellcheck="false" inputmode="text"><span class="val" id="en-v"></span></div>
+      <button class="btn ghost" id="usepub" type="button">استعمل مفتاح يوسف العام</button>
+    </div>
+    <label for="msg"><b>الرسالة</b></label>
+    <textarea id="msg" spellcheck="false">سلام</textarea>
+    <p class="warn" id="eerr" hidden></p>
+    <div class="row" style="justify-content:space-between"><b>الرسالة المشفّرة</b>
+      <div class="seg" role="group" aria-label="عرض الرسالة المشفّرة"><button type="button" id="cd-let" aria-pressed="true">بالحروف</button><button type="button" id="cd-num" aria-pressed="false">بالأرقام</button></div>
+    </div>
+    <div class="out lt" id="cipher" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn" id="copyc" type="button">نسخ الرسالة المشفّرة</button>
+      <button class="btn amber" id="send" type="button">أرسلها إلى يوسف (الخطوة 3)</button>
+      <span class="note" id="copied" aria-live="polite"></span>
+    </div>
+    <div><p class="note">كل حرف ← قيمته ← بعد التشفير:</p><div class="chips" id="chips"></div></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" aria-labelledby="s3">
+    <div class="stephead"><span class="num">3</span><h2 id="s3">يوسف يفك الرسالة بمفتاحه الخاص</h2><span class="who">يوسف</span></div>
+    <p class="note">جرّب أن تغيّر d إلى رقم آخر: ستظهر غالباً رسالة بلا معنى. فقط المفتاح الخاص الصحيح يفتح القفل.</p>
+    <div class="fields">
+      <div class="field"><label for="dd">d</label><input class="letters" id="dd" spellcheck="false" inputmode="text"><span class="val" id="dd-v"></span></div>
+      <div class="field"><label for="dn">n</label><input class="letters" id="dn" spellcheck="false" inputmode="text"><span class="val" id="dn-v"></span></div>
+      <button class="btn ghost" id="usepriv" type="button">استعمل مفتاحي الخاص</button>
+    </div>
+    <label for="cin"><b>الرسالة المستلمة</b></label>
+    <textarea id="cin" class="lt" spellcheck="false"></textarea>
+    <p class="warn" id="derr" hidden></p>
+    <div><b>الرسالة بعد فك التشفير</b></div>
+    <div class="out" id="plain" aria-live="polite"></div>
+    <p id="match" class="note"></p>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card dark" aria-labelledby="s4">
+    <div class="stephead"><span class="num">4</span><h2 id="s4">المتطفّل يحاول كسر القفل</h2><span class="who">المتطفّل</span></div>
+    <p class="lead">المتطفّل يرى الرسالة المشفّرة ويعرف المفتاح العام لأنه منشور. لكي يجد المفتاح الخاص، عليه أن يكتشف العددين السرّيين اللذين ضُربا لإعطاء n.</p>
+    <div class="row"><button class="btn amber" id="crack" type="button">حاول الكسر</button></div>
+    <div class="break" id="crackout" hidden></div>
+    <div class="break">
+      <div><b>في الحياة الحقيقية</b><br>العدد n في مفاتيح RSA الحقيقية طوله حوالي <span class="big">617</span> رقماً، وليس أربعة أرقام كما هنا (مثل 1517).</div>
+      <div class="digits" id="digits" aria-label="أرقام عشوائية بنفس الطول للتوضيح"></div>
+      <p class="note">(أرقام عشوائية بنفس الطول، للتوضيح فقط)</p>
+      <div>أكبر عدد من هذا النوع نجح الباحثون في تحليله له 250 رقماً فقط (سنة 2020)، واحتاج ما يعادل حوالي 2700 سنة من عمل معالج حاسوب واحد. أما عدد من 617 رقماً فلا توجد طريقة معروفة لتحليله بالحواسيب الحالية في وقت معقول.</div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE -->
+  <section class="card" aria-labelledby="s5">
+    <div class="stephead"><span class="num">★</span><h2 id="s5">تحدّي الفريق: كن أنت المتطفّل</h2></div>
+    <p class="note">اعترضتَ هذه الرسالة. تعرف فقط المفتاح العام لصاحبها: <b>e = 7</b> و <b>n = 1517</b>. اكسر المفتاح ثم فكّ الرسالة.</p>
+    <div class="secret" id="chal" style="direction:rtl"></div>
+    <div class="row">
+      <button class="btn" id="loadchal" type="button">ضعها في الأداة</button>
+      <button class="btn ghost" id="hint" type="button">تلميح</button>
+      <button class="btn ghost" id="showans" type="button">أظهر الحل</button>
+    </div>
+    <p class="note" id="hinttxt" hidden>تلميح: اضغط «ضعها في الأداة» ثم «حاول الكسر» في الخطوة 4. أو اختر العددين 37 و 41 في الخطوة 1 (لأن 37 × 41 = 1517).</p>
+    <p class="answer" id="ans" hidden style="background: var(--mint);">الحل: مفتاح — والمفتاح الخاص هو d = 823</p>
+  </section>
+
+  <section class="card" aria-labelledby="s6">
+    <h2 id="s6">لماذا هذه نسخة «لعبة»؟</h2>
+    <ul class="note" style="margin:0; padding-inline-start: 20px; display:grid; gap:6px;">
+      <li>الأعداد هنا صغيرة جداً لكي نرى ما يحدث. لهذا يُكسر المفتاح في جزء من الثانية.</li>
+      <li>نشفّر كل حرف وحده، فيعطي نفس الحرف دائماً نفس النتيجة. التطبيقات الحقيقية لا تفعل ذلك.</li>
+      <li>في الواقع، يُستعمل المفتاح العام لإرسال مفتاح سرّي مشترك بأمان، ثم يُشفَّر باقي الكلام بالتشفير المتماثل لأنه أسرع (كما في التشفير من طرف إلى طرف).</li>
+    </ul>
+    <p class="note">قواعد الحروف: ا أ إ آ ← أ، ة ← ه، ى ← ي، ؤ ← و، ئ ← ي. تُحذف الحركات. في الرسالة المشفّرة تفصل النقطة «·» بين الحروف المشفّرة، والخط «/» بين الكلمات.</p>
+  </section>
+</main>
+
+<script>
+// Abjad (حساب الجُمّل, Mashriqi order)
+const ABJAD = [["أ",1],["ب",2],["ج",3],["د",4],["ه",5],["و",6],["ز",7],["ح",8],["ط",9],["ي",10],["ك",20],["ل",30],["م",40],["ن",50],["س",60],["ع",70],["ف",80],["ص",90],["ق",100],["ر",200],["ش",300],["ت",400],["ث",500],["خ",600],["ذ",700],["ض",800],["ظ",900],["غ",1000]];
+const VAL = Object.fromEntries(ABJAD);
+const BYVAL = Object.fromEntries(ABJAD.map(([c, v]) => [v, c]));
+const U = ["", "أ","ب","ج","د","ه","و","ز","ح","ط"], T = ["", "ي","ك","ل","م","ن","س","ع","ف","ص"], H = ["", "ق","ر","ش","ت","ث","خ","ذ","ض","ظ"];
+const MAP = { "ا":"أ", "إ":"أ", "آ":"أ", "ٱ":"أ", "ة":"ه", "ى":"ي", "ؤ":"و", "ئ":"ي" };
+const PRIMES = [37, 41, 43, 47, 53, 59, 61];
+const $ = (id) => document.getElementById(id);
+
+function toLetters(x) {
+  if (!(x > 0)) return "";
+  const th = Math.floor(x / 1000), r = x % 1000;
+  const thou = th === 0 ? "" : th === 1 ? "غ" : U[th] + "غ";
+  return thou + H[Math.floor(r / 100)] + T[Math.floor(r / 10) % 10] + U[r % 10];
+}
+function normalize(t) { return [...t.replace(/[ً-ْٰـ]/g, "")].map((c) => MAP[c] || c).join(""); }
+function fromLetters(s) {
+  // handles thousands written as unit-letter + غ (e.g. جغ = 3000)
+  const cs = [...normalize(s)].filter((c) => VAL[c]);
+  if (!cs.length) return 0;
+  let total = 0, acc = 0;
+  for (const c of cs) {
+    if (c === "غ") { total += (acc || 1) * 1000; acc = 0; } else acc += VAL[c];
+  }
+  return total + acc;
+}
+// a value typed as digits (Western or Arabic-Indic) or as abjad letters
+function parseVal(s) {
+  const t = String(s).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const m = t.match(/\d+/);
+  return m ? +m[0] : fromLetters(t);
+}
+let keysAsLetters = false, cipherAsNumbers = false;
+const fmtKey = (x) => (keysAsLetters ? toLetters(x) : String(x));
+function pretty(t) { return t.replace(/(^|[^؀-ۿ])أل/g, "$1ال").replace(/([؀-ۿ])أ/g, "$1ا"); }
+
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+function modPow(b, e, m) { let r = 1; b %= m; while (e > 0) { if (e & 1) r = (r * b) % m; b = (b * b) % m; e = Math.floor(e / 2); } return r; }
+function modInv(a, m) { let [or, r] = [a, m], [os, s] = [1, 0]; while (r) { const q = Math.floor(or / r); [or, r] = [r, or - q * r]; [os, s] = [s, os - q * s]; } return or === 1 ? ((os % m) + m) % m : null; }
+function makeKeys(p, q) {
+  const n = p * q, phi = (p - 1) * (q - 1);
+  const e = [3,5,7,11,13,17,19,23,29,31].find((x) => x < phi && gcd(x, phi) === 1);
+  return { p, q, n, phi, e, d: modInv(e, phi) };
+}
+function encrypt(text, e, n, asNumbers) {
+  return normalize(text).trim().split(/\s+/).map((w) =>
+    [...w].filter((c) => VAL[c]).map((c) => { const x = modPow(VAL[c], e, n); return asNumbers ? String(x) : toLetters(x); }).join(asNumbers ? "-" : " · ")
+  ).filter(Boolean).join("  /  ");
+}
+function decrypt(str, d, n) {
+  const bad = [];
+  const text = str.split("/").map((w) => w.split(/[·\-\s,،.]+/).filter((t) => parseVal(t) > 0).map((t) => {
+    const c = parseVal(t); if (c >= n) bad.push(t);
+    const m = modPow(c, d, n); return BYVAL[m] || "?";
+  }).join("")).filter(Boolean).join(" ");
+  return { text, bad };
+}
+
+let K;
+function fillSelect(sel, val) { sel.innerHTML = PRIMES.map((x) => `<option value="${x}"${x === val ? " selected" : ""}>${x}</option>`).join(""); }
+function showVal(id) {
+  const raw = $(id).value, v = parseVal(raw);
+  $(id + "-v").textContent = !v ? "" : /\d|[٠-٩]/.test(raw) ? "بالحروف: " + toLetters(v) : "= " + v;
+  return v;
+}
+function renderKeys(pushDown) {
+  const p = +$("p").value, q = +$("q").value, err = $("kerr");
+  if (p === q) { err.hidden = false; err.textContent = "اختر عددين مختلفين."; return; }
+  err.hidden = true;
+  K = makeKeys(p, q);
+  $("pub-e").textContent = fmtKey(K.e); $("pub-n").textContent = fmtKey(K.n);
+  $("priv-d").textContent = fmtKey(K.d); $("priv-n").textContent = fmtKey(K.n);
+  $("math").innerHTML = `
+    <div><span>n = حاصل ضرب العددين</span><code>${p} × ${q} = ${K.n} (${toLetters(K.n)})</code></div>
+    <div><span>العدد المساعد = (الأول − 1) × (الثاني − 1)</span><code>${p - 1} × ${q - 1} = ${K.phi}</code></div>
+    <div><span>e: عدد لا يشترك مع العدد المساعد في أي قاسم</span><code>e = ${K.e} (${toLetters(K.e)})</code></div>
+    <div><span>d: العدد الذي يجعل (e × d) ÷ العدد المساعد يترك باقياً قدره 1</span><code>${K.e} × ${K.d} = ${Math.floor(K.e * K.d / K.phi)} × ${K.phi} + 1</code></div>
+    <div><span>التشفير: باقي قسمة (قيمة الحرف)<sup>e</sup> على n</span><code></code></div>
+    <div><span>فك التشفير: باقي قسمة (القيمة المشفّرة)<sup>d</sup> على n</span><code></code></div>`;
+  if (pushDown) {
+    $("ee").value = fmtKey(K.e); $("en").value = fmtKey(K.n);
+    $("dd").value = fmtKey(K.d); $("dn").value = fmtKey(K.n);
+  }
+  renderEnc(); renderDec();
+}
+function renderEnc() {
+  $("crackout").hidden = true;
+  const e = showVal("ee"), n = showVal("en"), err = $("eerr");
+  if (!e || !n || n <= 1000) { err.hidden = false; err.textContent = "أدخل مفتاحاً عاماً صحيحاً (n أكبر من 1000)."; $("cipher").textContent = "…"; $("chips").innerHTML = ""; return; }
+  err.hidden = true;
+  $("cipher").textContent = encrypt($("msg").value, e, n, cipherAsNumbers) || "…";
+  $("cipher").style.direction = cipherAsNumbers ? "ltr" : "rtl";
+  const chips = $("chips"); chips.innerHTML = "";
+  [...normalize($("msg").value)].filter((c) => VAL[c]).slice(0, 16).forEach((c) => {
+    const m = VAL[c], x = modPow(m, e, n), d = document.createElement("div"); d.className = "chip";
+    d.innerHTML = `<span>${c}</span><span class="m">${m}</span><span class="a">↓</span><span class="c">${x}</span><span>${toLetters(x)}</span>`;
+    chips.appendChild(d);
+  });
+}
+function renderDec() {
+  const d = showVal("dd"), n = showVal("dn"), err = $("derr");
+  if (!d || !n) { $("plain").textContent = "…"; return; }
+  const r = decrypt($("cin").value, d, n);
+  $("plain").textContent = pretty(r.text) || "…";
+  if (r.bad.length) { err.hidden = false; err.textContent = "بعض الحروف المشفّرة قيمتها أكبر من n: هل تستعمل n الصحيح؟"; } else err.hidden = true;
+  const m = $("match");
+  if (!$("cin").value.trim()) { m.textContent = ""; return; }
+  m.innerHTML = r.text.includes("?") ? '<span class="warn">رسالة غير مفهومة: المفتاح الخاص غير صحيح على الأرجح.</span>' : '<span class="ok">إذا كانت الرسالة مفهومة، فقد فتحت القفل بالمفتاح الصحيح.</span>';
+}
+function crack() {
+  const e = parseVal($("ee").value), n = parseVal($("en").value), out = $("crackout");
+  out.hidden = false;
+  let p = 0; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = i; break; }
+  if (!p) { out.innerHTML = `<div>لم أجد قاسماً للعدد ${n}. تأكد من المفتاح العام.</div>`; return; }
+  const q = n / p, d = modInv(e, (p - 1) * (q - 1));
+  if (d === null) { out.innerHTML = "<div>المفتاح العام غير صالح.</div>"; return; }
+  out.innerHTML = `
+    <div>1) n = ${n}. يجرّب المتطفّل القسمة على 2، 3، 5، 7… فيجد أن <b dir="ltr">${n} = ${p} × ${q}</b></div>
+    <div>2) بمعرفة العددين يحسب المفتاح الخاص: <b>d = ${d}</b></div>
+    <div style="color:#7FD6A0; font-weight:700">3) نجح الكسر في أقل من ثانية، لأن n صغير جداً!</div>
+    <div class="row"><button class="btn amber" type="button" id="usecrack">فك الرسالة بالمفتاح المسروق</button></div>`;
+  $("usecrack").onclick = () => { $("dd").value = fmtKey(d); $("dn").value = fmtKey(n); renderDec(); $("s3").scrollIntoView({ behavior: "smooth", block: "start" }); };
+}
+
+// init
+fillSelect($("p"), 37); fillSelect($("q"), 41);
+$("p").onchange = () => renderKeys(true);
+$("q").onchange = () => renderKeys(true);
+$("rand").onclick = () => {
+  let p, q; do { p = PRIMES[Math.floor(Math.random() * PRIMES.length)]; q = PRIMES[Math.floor(Math.random() * PRIMES.length)]; } while (p === q);
+  $("p").value = p; $("q").value = q; renderKeys(true);
+};
+$("usepub").onclick = () => { $("ee").value = fmtKey(K.e); $("en").value = fmtKey(K.n); renderEnc(); };
+$("usepriv").onclick = () => { $("dd").value = fmtKey(K.d); $("dn").value = fmtKey(K.n); renderDec(); };
+function seg(a, b, on) { $(a).setAttribute("aria-pressed", String(on)); $(b).setAttribute("aria-pressed", String(!on)); }
+$("kd-num").onclick = () => { keysAsLetters = false; seg("kd-num", "kd-let", true); renderKeys(true); };
+$("kd-let").onclick = () => { keysAsLetters = true; seg("kd-let", "kd-num", true); renderKeys(true); };
+$("cd-let").onclick = () => { cipherAsNumbers = false; seg("cd-let", "cd-num", true); renderEnc(); };
+$("cd-num").onclick = () => { cipherAsNumbers = true; seg("cd-num", "cd-let", true); renderEnc(); };
+["ee", "en", "msg"].forEach((id) => ($(id).oninput = renderEnc));
+["dd", "dn", "cin"].forEach((id) => ($(id).oninput = renderDec));
+$("send").onclick = () => { $("cin").value = $("cipher").textContent.replace("…", ""); renderDec(); $("s3").scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("copyc").onclick = async () => {
+  try { await navigator.clipboard.writeText($("cipher").textContent); $("copied").textContent = "تم النسخ"; }
+  catch (e) { $("copied").textContent = "لم ينجح النسخ، حدّد النص وانسخه يدوياً"; }
+  setTimeout(() => ($("copied").textContent = ""), 2500);
+};
+$("crack").onclick = crack;
+const CHAL = encrypt("مفتاح", 7, 1517, false);
+$("chal").textContent = CHAL;
+$("loadchal").onclick = () => {
+  $("cin").value = CHAL; $("ee").value = fmtKey(7); $("en").value = fmtKey(1517); $("dd").value = fmtKey(1); $("dn").value = fmtKey(1517);
+  renderEnc(); renderDec(); $("s4").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("hint").onclick = () => ($("hinttxt").hidden = !$("hinttxt").hidden);
+$("showans").onclick = () => { $("ans").hidden = !$("ans").hidden; $("showans").textContent = $("ans").hidden ? "أظهر الحل" : "أخفِ الحل"; };
+$("ab").innerHTML = `<tr>${ABJAD.map(([c]) => `<td>${c}</td>`).join("")}</tr><tr>${ABJAD.map(([, v]) => `<td>${v}</td>`).join("")}</tr>`;
+let s = "1"; for (let i = 1; i < 617; i++) s += Math.floor(Math.random() * 10);
+$("digits").textContent = s;
+renderKeys(true);
+$("cin").value = $("cipher").textContent; renderDec();
+</script>
+</body>
+</html>
