@@ -149,6 +149,10 @@ table.ab td { min-width: 40px; }
         <span class="s">لا تشاركه مع أحد أبداً</span>
       </div>
     </div>
+    <div class="row">
+      <button class="btn amber" id="copypub" type="button">نسخ المفتاح العام لإرساله</button>
+      <span class="note" id="copypub-st" aria-live="polite">الصقه في مجموعة واتساب. المفتاح الخاص لا يُنسخ ولا يُرسل.</span>
+    </div>
     <details>
       <summary>للفضوليين: كيف حُسب المفتاحان؟</summary>
       <div class="math" id="math"></div>
@@ -158,7 +162,10 @@ table.ab td { min-width: 40px; }
   <!-- STEP 2 -->
   <section class="card" aria-labelledby="s2">
     <div class="stephead"><span class="num">2</span><h2 id="s2">ليلى تشفّر رسالتها بالمفتاح العام</h2><span class="who">ليلى</span></div>
-    <p class="note">ليلى تكتب المفتاح العام الذي أعطاها إياه يوسف، ثم رسالتها. يمكن كتابة المفتاح بالأرقام أو بالحروف.</p>
+    <p class="note">ليلى تلصق المفتاح العام الذي أرسله يوسف، ثم تكتب رسالتها.</p>
+    <label for="pastekey"><b>الصق هنا المفتاح العام الذي وصلك</b></label>
+    <textarea id="pastekey" spellcheck="false" style="min-height:48px; font-size:1.05rem" placeholder="مثلاً: مفتاحي العام: e = 7 ، n = 1517"></textarea>
+    <p class="note" id="pastekey-st" aria-live="polite">أو اكتب e و n بنفسك (بالأرقام أو بالحروف):</p>
     <div class="fields">
       <div class="field"><label for="ee">e</label><input class="letters" id="ee" spellcheck="false" inputmode="text"><span class="val" id="ee-v"></span></div>
       <div class="field"><label for="en">n</label><input class="letters" id="en" spellcheck="false" inputmode="text"><span class="val" id="en-v"></span></div>
@@ -370,6 +377,26 @@ $("rand").onclick = () => {
 };
 $("usepub").onclick = () => { $("ee").value = fmtKey(K.e); $("en").value = fmtKey(K.n); renderEnc(); };
 $("usepriv").onclick = () => { $("dd").value = fmtKey(K.d); $("dn").value = fmtKey(K.n); renderDec(); };
+function readPublicKey(text) {
+  const t = String(text).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const em = t.match(/e\s*[=:]\s*([^\s،,;]+)/i), nm = t.match(/n\s*[=:]\s*([^\s،,;]+)/i);
+  if (em && nm) return { e: parseVal(em[1]), n: parseVal(nm[1]) };
+  const nums = t.match(/\d+/g);
+  return nums && nums.length >= 2 ? { e: +nums[0], n: +nums[1] } : null;
+}
+$("pastekey").oninput = () => {
+  const k = readPublicKey($("pastekey").value), st = $("pastekey-st");
+  if (k && k.e && k.n) {
+    $("ee").value = k.e; $("en").value = k.n; renderEnc();
+    st.innerHTML = '<span class="ok">تم: e = ' + k.e + ' ، n = ' + k.n + '</span>';
+  } else st.textContent = $("pastekey").value.trim() ? "لم أتعرّف على المفتاح. تأكد أنه يحتوي على e و n." : "أو اكتب e و n بنفسك (بالأرقام أو بالحروف):";
+};
+$("copypub").onclick = async () => {
+  const line = "مفتاحي العام: e = " + K.e + " ، n = " + K.n;
+  const st = $("copypub-st");
+  try { await navigator.clipboard.writeText(line); st.innerHTML = '<span class="ok">تم النسخ. الصقه في المجموعة.</span>'; }
+  catch (e) { st.textContent = "لم ينجح النسخ. أرسل هذا السطر يدوياً: " + line; }
+};
 function seg(a, b, on) { $(a).setAttribute("aria-pressed", String(on)); $(b).setAttribute("aria-pressed", String(!on)); }
 $("kd-num").onclick = () => { keysAsLetters = false; seg("kd-num", "kd-let", true); renderKeys(true); };
 $("kd-let").onclick = () => { keysAsLetters = true; seg("kd-let", "kd-num", true); renderKeys(true); };
